@@ -18,7 +18,7 @@ const { title, eyebrow, lead, image, imageAlt = '', transitionName } = Astro.pro
 
 {
   image ? (
-    <section class="relative isolate overflow-hidden bg-ink-900">
+    <section class="motion-hero relative isolate overflow-hidden bg-ink-900">
       <Image
         src={image}
         alt={imageAlt}
@@ -26,7 +26,7 @@ const { title, eyebrow, lead, image, imageAlt = '', transitionName } = Astro.pro
         sizes="100vw"
         loading="eager"
         fetchpriority="high"
-        class:list={['absolute inset-0 -z-10 size-full object-cover', transitionName && 'vt-photo']}
+        class:list={['motion-depth absolute inset-0 -z-10 size-full object-cover', transitionName && 'vt-photo']}
         style={transitionName ? `view-transition-name: ${transitionName}` : undefined}
       />
       <div class="absolute inset-0 -z-10 bg-gradient-to-t from-ink-900/90 via-ink-900/50 to-ink-900/20" />
