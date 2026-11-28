@@ -17,6 +17,7 @@ import bandImage from '../assets/images/placeholders/mara-plains.jpg';
 import whyImage from '../assets/images/placeholders/amboseli-elephant.jpg';
 import ctaImage from '../assets/images/placeholders/nakuru-flamingos.jpg';
 import logo from '../assets/images/brand/logo.png';
+import promoPoster from '../assets/images/video/promo-poster.jpg';
 import { COMING_SOON, SITE, TRAVELLER_TYPES } from '../consts';
 import { travelAgency } from '../lib/schema';
 import { siteOf } from '../lib/site';
@@ -24,6 +25,7 @@ import { siteOf } from '../lib/site';
 const destinations = (await getCollection('destinations')).sort((a, b) => a.data.order - b.data.order);
 const tours = (await getCollection('tours', (t) => t.data.featured)).sort((a, b) => a.data.order - b.data.order);
 const logoImg = await getImage({ src: logo, format: 'png' });
+const promoPosterImg = await getImage({ src: promoPoster, width: 1280, format: 'webp', quality: 75 });
 const reviews = (await getReviews()).slice(0, 3);
 
 const pillars = [
@@ -57,7 +59,28 @@ const pillars = [
       fetchpriority="high"
       class="absolute inset-0 -z-10 size-full object-cover"
     />
+    <!-- Silent safari loop from the KSafaris promo. Loaded by the script below only when
+         motion is welcome and the connection can take it; otherwise the photo shows. -->
+    <video
+      data-hero-video
+      muted
+      loop
+      playsinline
+      preload="none"
+      aria-hidden="true"
+      class="absolute inset-0 -z-10 size-full object-cover opacity-0 transition-opacity duration-1000"
+    ></video>
     <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink-900/90 via-ink-900/60 to-ink-900/10"></div>
+    <button
+      type="button"
+      data-hero-video-toggle
+      hidden
+      aria-label="Pause the background video"
+      class="absolute right-4 bottom-10 z-10 flex size-11 items-center justify-center rounded-full bg-ink-900/50 text-white ring-1 ring-white/30 backdrop-blur hover:bg-ink-900/70 sm:right-6"
+    >
+      <svg data-icon="pause" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+      <svg data-icon="play" aria-hidden="true" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>
+    </button>
     <div class="container-page flex min-h-[32rem] flex-col justify-center py-16 sm:min-h-[38rem]">
       <p class="inline-flex items-center gap-2 self-start rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-mist-100 ring-1 ring-white/20 backdrop-blur">
         <Icon name="award" class="size-4 text-reed-300" />
@@ -133,6 +156,40 @@ const pillars = [
     </div>
   </section>
 
+  <section aria-labelledby="watch" class="container-page pb-16 sm:pb-20">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow">Watch</p>
+        <h2 id="watch" class="mt-2 text-3xl sm:text-4xl">See a KSafaris safari</h2>
+        <p class="mt-3 max-w-xl text-ink-700">A short film from Nairobi National Park: our guides, our vehicles and the wildlife waiting for you.</p>
+      </div>
+      <p class="text-sm text-ink-600">1 min 34 s · with sound</p>
+    </div>
+    <div class="relative mt-8 overflow-hidden rounded-md bg-ink-900 shadow-lg" data-promo>
+      <video
+        data-promo-video
+        controls
+        playsinline
+        preload="none"
+        poster={promoPosterImg.src}
+        class="block aspect-video w-full"
+      >
+        <source src="/videos/ksafaris-promo-720p.mp4" type="video/mp4" />
+        <p class="p-6 text-white">Your browser can’t play this video. <a href="/videos/ksafaris-promo-720p.mp4" class="underline">Download it</a> instead.</p>
+      </video>
+      <button
+        type="button"
+        data-promo-play
+        class="group absolute inset-0 flex items-center justify-center bg-ink-900/25 transition hover:bg-ink-900/10"
+        aria-label="Play the KSafaris film (1 minute 34 seconds, with sound)"
+      >
+        <span class="flex size-20 items-center justify-center rounded-full bg-reed-300 text-ink-900 shadow-xl transition group-hover:scale-105 sm:size-24">
+          <svg aria-hidden="true" class="ml-1 size-9 sm:size-11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>
+        </span>
+      </button>
+    </div>
+  </section>
+
   <PhotoBand
     image={bandImage}
     alt="A wildebeest and a Thomson’s gazelle on the open grassland of the Maasai Mara, with a lone acacia tree"
@@ -203,3 +260,51 @@ const pillars = [
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  // Header loop: only for visitors who welcome motion and aren't saving data.
+  const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-hero-video-toggle]');
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const slow = connection?.saveData || ['slow-2g', '2g'].includes(connection?.effectiveType ?? '');
+
+  if (video && toggle && !calm && !slow) {
+    let pausedByVisitor = false;
+    const setIcon = () => {
+      toggle.setAttribute('aria-label', video.paused ? 'Play the background video' : 'Pause the background video');
+      toggle.querySelector('[data-icon="pause"]')!.classList.toggle('hidden', video.paused);
+      toggle.querySelector('[data-icon="play"]')!.classList.toggle('hidden', !video.paused);
+    };
+    video.src = '/videos/safari-loop.mp4';
+    video.addEventListener('playing', () => video.classList.replace('opacity-0', 'opacity-100'), { once: true });
+    video.addEventListener('play', setIcon);
+    video.addEventListener('pause', setIcon);
+    video.play().then(() => (toggle.hidden = false)).catch(() => {
+      /* autoplay refused: the photo stays, nothing else to do */
+    });
+    toggle.addEventListener('click', () => {
+      pausedByVisitor = !video.paused;
+      if (video.paused) video.play();
+      else video.pause();
+    });
+    // Pause while the header is off screen, to spare batteries.
+    new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) video.pause();
+      else if (!pausedByVisitor) video.play().catch(() => {});
+    }).observe(video);
+  }
+
+  // Film: nothing downloads until the visitor presses play.
+  const promo = document.querySelector<HTMLVideoElement>('[data-promo-video]');
+  const play = document.querySelector<HTMLButtonElement>('[data-promo-play]');
+  if (promo && play) {
+    play.addEventListener('click', () => {
+      play.remove();
+      promo.play().catch(() => {});
+      promo.focus();
+    });
+    // If they use the video's own controls instead, the big button gets out of the way.
+    promo.addEventListener('play', () => play.remove(), { once: true });
+  }
+</script>

@@ -22,3 +22,10 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Original, full-size video footage: far too large for git and the website.
+# Web-ready versions (small, compressed) go in public/videos/ instead.
+public/*.mp4
+public/*.mov
+# Windows download markers created when copying files into WSL
+*:Zone.Identifier
