@@ -28,7 +28,7 @@ const factRows = [
 ---
 
 <BaseLayout title={`${name} Safaris`} description={summary} image={heroImage} imageAlt={heroAlt}>
-  <PageHero eyebrow={tagline} title={`${name} safaris & tours`} lead={summary} image={heroImage} imageAlt={heroAlt} />
+  <PageHero eyebrow={tagline} title={`${name} safaris & tours`} lead={summary} image={heroImage} imageAlt={heroAlt} transitionName={`destination-${destination.id}`} />
 
   <nav aria-label="Breadcrumb" class="container-page pt-6 text-sm text-ink-700">
     <ol class="flex flex-wrap gap-1">

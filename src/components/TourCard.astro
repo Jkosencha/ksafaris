@@ -20,7 +20,8 @@ const { title, summary, durationDays, route, priceFrom, heroImage, heroAlt } = t
       alt={heroAlt}
       widths={[400, 640, 850]}
       sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
-      class="size-full object-cover transition duration-500 group-hover:scale-105"
+      class="vt-photo size-full object-cover transition duration-500 group-hover:scale-105"
+      style={`view-transition-name: tour-${tour.id}`}
     />
     <span class="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-ink-900/85 px-3 py-1 text-xs font-semibold text-white">
       <Icon name="clock" class="size-3.5" />

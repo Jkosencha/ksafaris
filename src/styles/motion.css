@@ -1,0 +1,46 @@
+/* ------------------------------------------------------------------ */
+/* Motion for the public website only. Imported by BaseLayout; the     */
+/* staff dashboard never loads this file, so it stays still.           */
+/* Everything here switches off for visitors who prefer reduced        */
+/* motion, and browsers without support simply show the static page.  */
+/* To remove all of it: delete this file and its import.               */
+/* ------------------------------------------------------------------ */
+
+/* 1. Page transitions (native cross-document View Transitions).
+      Pages cross-fade; a tour or destination photo grows from its card into
+      the page's header photo (matching view-transition-name on both pages). */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(root) {
+    animation-duration: 0.3s;
+  }
+
+  /* Card photo to header photo. */
+  ::view-transition-group(*.photo) {
+    animation-duration: 0.5s;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  /* Keep the photo's proportions while it changes size (no squashing). */
+  ::view-transition-old(*.photo),
+  ::view-transition-new(*.photo) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    overflow: clip;
+  }
+}
+
+/* Elements that stay in place during a page change instead of cross-fading. */
+.vt-site-header {
+  view-transition-name: site-header;
+}
+.vt-whatsapp {
+  view-transition-name: whatsapp-button;
+}
+/* Photos that can morph between a card and a page header. */
+.vt-photo {
+  view-transition-class: photo;
+}

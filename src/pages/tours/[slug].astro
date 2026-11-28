@@ -42,7 +42,7 @@ const facts = [
 ---
 
 <BaseLayout title={title} description={summary} image={heroImage} imageAlt={heroAlt} type="article" jsonLd={jsonLd}>
-  <PageHero title={title} eyebrow={`${durationDays} days · ${destinations.map((d) => d.data.name).join(' & ')}`} image={heroImage} imageAlt={heroAlt}>
+  <PageHero title={title} eyebrow={`${durationDays} days · ${destinations.map((d) => d.data.name).join(' & ')}`} image={heroImage} imageAlt={heroAlt} transitionName={`tour-${tour.id}`}>
     <dl class="mt-8 grid max-w-3xl grid-cols-2 overflow-hidden rounded-md border border-white/25 bg-ink-900/35 text-white backdrop-blur-sm sm:grid-cols-4">
       {
         facts.map((f) => (

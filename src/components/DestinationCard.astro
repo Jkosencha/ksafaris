@@ -17,7 +17,8 @@ const { name, tagline, heroImage, heroAlt } = destination.data;
     alt={heroAlt}
     widths={[400, 640, 850]}
     sizes="(min-width: 1024px) 230px, (min-width: 640px) 33vw, 50vw"
-    class="absolute inset-0 size-full object-cover opacity-90 transition duration-500 group-hover:scale-105"
+    class="vt-photo absolute inset-0 size-full object-cover opacity-90 transition duration-500 group-hover:scale-105"
+    style={`view-transition-name: destination-${destination.id}`}
   />
   <div class="absolute inset-0 bg-gradient-to-t from-ink-900/90 via-ink-900/20 to-transparent"></div>
   <div class="absolute inset-x-0 bottom-0 p-4">

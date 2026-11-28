@@ -10,7 +10,7 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
 const s = siteOf(Astro.locals);
 ---
 
-<header class="sticky top-0 z-40 border-b border-mist-200 bg-mist-50/95 backdrop-blur">
+<header class="vt-site-header sticky top-0 z-40 border-b border-mist-200 bg-mist-50/95 backdrop-blur">
   <div class="hidden bg-moss-700 text-mist-100 sm:block">
     <div class="container-page flex h-9 items-center justify-between text-xs">
       <p class="font-hand text-base">{s.tagline}</p>
