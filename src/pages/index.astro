@@ -262,17 +262,14 @@ const pillars = [
 </BaseLayout>
 
 <script>
-  // Header loop. It starts by itself only for visitors who welcome motion and
-  // aren't saving data. Everyone else sees the photo with a play button, so the
-  // video is never forced on them but is one tap away.
+  // Header loop: plays by itself for every visitor (the client's choice), with a
+  // pause button always shown. If a browser refuses to start video on its own
+  // (for example an iPhone in Low Power Mode), the button becomes a play button.
   const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
   const toggle = document.querySelector<HTMLButtonElement>('[data-hero-video-toggle]');
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const slow = connection?.saveData || ['slow-2g', '2g'].includes(connection?.effectiveType ?? '');
 
   if (video && toggle) {
-    let pausedByVisitor = calm || slow;
+    let pausedByVisitor = false;
     const setIcon = () => {
       toggle.setAttribute('aria-label', video.paused ? 'Play the background video' : 'Pause the background video');
       toggle.querySelector('[data-icon="pause"]')!.classList.toggle('hidden', video.paused);
@@ -287,13 +284,11 @@ const pillars = [
     video.addEventListener('pause', setIcon);
     setIcon();
     toggle.hidden = false;
-    if (!pausedByVisitor) {
-      start().catch(() => {
-        // The browser refused to start it by itself: leave the play button for the visitor.
-        pausedByVisitor = true;
-        setIcon();
-      });
-    }
+    start().catch(() => {
+      // The browser refused to start it by itself: leave the play button for the visitor.
+      pausedByVisitor = true;
+      setIcon();
+    });
     toggle.addEventListener('click', () => {
       pausedByVisitor = !video.paused;
       if (video.paused) start().catch(() => {});
