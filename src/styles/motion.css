@@ -108,3 +108,77 @@
     transform: none;
   }
 }
+
+/* 3. Tour pages: the journey drawn as you scroll.
+      Route map: each leg draws itself (through a mask, so dashed flight legs
+      work too) one after another while the map passes through the screen, and
+      each numbered stop appears as its leg arrives. Itinerary: a darker line
+      fills down the timeline beside the days as you read. Without support the
+      map and timeline simply show complete, as before. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Timed to the map picture itself (not the whole figure, which also holds
+       the stop list and is much taller on phones). */
+    .motion-route > svg {
+      view-timeline-name: --route;
+    }
+    .motion-draw {
+      stroke-dasharray: 1 1;
+      animation: motion-draw linear both;
+    }
+    .motion-stop {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: motion-pop linear both;
+    }
+    /* Timeline settings in their own rules (see the note in section 2). */
+    .motion-route .motion-draw,
+    .motion-route .motion-stop {
+      animation-timeline: --route;
+      animation-range: cover var(--s) cover var(--e);
+    }
+
+    .motion-trail > li:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -2px;
+      width: 2px;
+      background: var(--color-moss-700);
+      transform-origin: top;
+      animation: motion-grow linear both;
+    }
+    ol.motion-trail > li:not(:last-child)::before {
+      animation-timeline: view();
+      animation-range: entry 70% cover 55%;
+    }
+  }
+}
+
+@keyframes motion-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes motion-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes motion-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}

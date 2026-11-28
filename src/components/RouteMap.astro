@@ -66,9 +66,22 @@ const shownLabels = labels.flatMap((l) => {
   return xy ? [{ ...l, xy }] : [];
 });
 const hasFlights = stops.some((s) => s.fly);
+
+// Scroll drawing (motion.css): each leg is revealed through its own mask while the
+// map passes through the screen, one after another; each stop appears as its leg
+// arrives. The masks are fully drawn by default, so without the effect the map is complete.
+const uid = `route-${route.join('').replace(/[^A-Za-z]/g, '').slice(0, 24)}`;
+const DRAW_FROM = 12; // % of the map picture's pass through the screen
+const DRAW_SPAN = 36; // complete just before the map reaches the middle of the screen
+const step = legs.length ? DRAW_SPAN / legs.length : DRAW_SPAN;
+const legRange = (i: number) => `--s: ${(DRAW_FROM + i * step).toFixed(1)}%; --e: ${(DRAW_FROM + (i + 1) * step).toFixed(1)}%`;
+const stopRange = (k: number) => {
+  const at = k === 0 ? DRAW_FROM : DRAW_FROM + k * step;
+  return `--s: ${Math.max(at - 4, 0).toFixed(1)}%; --e: ${(at + 1).toFixed(1)}%`;
+};
 ---
 
-<figure class="grid gap-6 rounded-md bg-white p-4 ring-1 ring-mist-200 sm:grid-cols-[minmax(0,1fr)_14rem] sm:p-5">
+<figure class="motion-route grid gap-6 rounded-md bg-white p-4 ring-1 ring-mist-200 sm:grid-cols-[minmax(0,1fr)_14rem] sm:p-5">
   <svg
     viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`}
     class="block w-full rounded-sm"
@@ -106,8 +119,17 @@ const hasFlights = stops.some((s) => s.fly);
       )
     }
 
+    <defs>
+      {
+        legs.map((l, i) => (
+          <mask id={`${uid}-${i}`} maskUnits="userSpaceOnUse" x={box.x} y={box.y} width={box.w} height={box.h}>
+            <path d={l.d} pathLength="1" fill="none" stroke="#fff" stroke-width={8 * u} stroke-linecap="round" class="motion-draw" style={legRange(i)} />
+          </mask>
+        ))
+      }
+    </defs>
     {
-      legs.map((l) => (
+      legs.map((l, i) => (
         <path
           d={l.d}
           fill="none"
@@ -115,13 +137,14 @@ const hasFlights = stops.some((s) => s.fly);
           stroke-width={(l.fly ? 2.2 : 3) * u}
           stroke-dasharray={l.fly ? `${7 * u} ${6 * u}` : undefined}
           stroke-linecap="round"
+          mask={`url(#${uid}-${i})`}
         />
       ))
     }
 
     {
-      drawn.map((s) => (
-        <g>
+      drawn.map((s, k) => (
+        <g class="motion-stop" style={stopRange(k)}>
           <circle cx={s.at![0]} cy={s.at![1]} r={12 * u} fill="#485342" stroke="#fff" stroke-width={2 * u} />
           <text
             x={s.at![0]}
