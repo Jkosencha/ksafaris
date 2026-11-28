@@ -262,30 +262,41 @@ const pillars = [
 </BaseLayout>
 
 <script>
-  // Header loop: only for visitors who welcome motion and aren't saving data.
+  // Header loop. It starts by itself only for visitors who welcome motion and
+  // aren't saving data. Everyone else sees the photo with a play button, so the
+  // video is never forced on them but is one tap away.
   const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
   const toggle = document.querySelector<HTMLButtonElement>('[data-hero-video-toggle]');
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const slow = connection?.saveData || ['slow-2g', '2g'].includes(connection?.effectiveType ?? '');
 
-  if (video && toggle && !calm && !slow) {
-    let pausedByVisitor = false;
+  if (video && toggle) {
+    let pausedByVisitor = calm || slow;
     const setIcon = () => {
       toggle.setAttribute('aria-label', video.paused ? 'Play the background video' : 'Pause the background video');
       toggle.querySelector('[data-icon="pause"]')!.classList.toggle('hidden', video.paused);
       toggle.querySelector('[data-icon="play"]')!.classList.toggle('hidden', !video.paused);
     };
-    video.src = '/videos/safari-loop.mp4';
+    const start = () => {
+      if (!video.src) video.src = '/videos/safari-loop.mp4'; // downloaded only when it is going to play
+      return video.play();
+    };
     video.addEventListener('playing', () => video.classList.replace('opacity-0', 'opacity-100'), { once: true });
     video.addEventListener('play', setIcon);
     video.addEventListener('pause', setIcon);
-    video.play().then(() => (toggle.hidden = false)).catch(() => {
-      /* autoplay refused: the photo stays, nothing else to do */
-    });
+    setIcon();
+    toggle.hidden = false;
+    if (!pausedByVisitor) {
+      start().catch(() => {
+        // The browser refused to start it by itself: leave the play button for the visitor.
+        pausedByVisitor = true;
+        setIcon();
+      });
+    }
     toggle.addEventListener('click', () => {
       pausedByVisitor = !video.paused;
-      if (video.paused) video.play();
+      if (video.paused) start().catch(() => {});
       else video.pause();
     });
     // Pause while the header is off screen, to spare batteries.
